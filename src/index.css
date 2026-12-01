@@ -42,6 +42,30 @@ body {
   background-attachment: fixed;
 }
 
+/* Themed scrollbar. Custom ::-webkit-scrollbar styles also keep it visible in Chrome and Safari
+   on macOS, where scrollbars otherwise hide until you scroll. Firefox gets the standard properties. */
+::-webkit-scrollbar {
+  width: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink-950);
+  border-left: 1px solid rgb(255 255 255 / 0.05);
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.18);
+  border: 3px solid var(--color-ink-950);
+  border-radius: 9999px;
+  min-height: 48px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-leaf-400);
+}
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-color: rgb(255 255 255 / 0.25) var(--color-ink-950);
+  }
+}
+
 ::selection {
   background: rgb(74 222 128 / 0.3);
 }
@@ -52,13 +76,11 @@ body {
   border-radius: 6px;
 }
 
-/* Full-page sections (see components/FullPageSections.tsx). DURATION there = 850ms. */
+/* Full-page sections (see components/FullPageSections.tsx). LEAVE_MS there = 850ms. */
 .fp-section {
   position: absolute;
   inset: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+  overflow: hidden;
   transition:
     transform 0.85s cubic-bezier(0.7, 0, 0.2, 1),
     opacity 0.85s cubic-bezier(0.7, 0, 0.2, 1),

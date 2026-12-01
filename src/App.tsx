@@ -14,9 +14,10 @@ function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
     // HashRouter: in-page anchors arrive as /how-we-refurbish#grading.
-    // Full-page sections handle their own anchors, so only scroll ordinary pages.
+    // Full-page sections scroll to their own anchors, so leave those alone.
     const target = hash ? document.getElementById(hash.slice(1)) : null
-    if (target && !target.closest('[data-fullpage]')) target.scrollIntoView({ behavior: 'smooth' })
+    if (target?.closest('[data-fullpage]')) return
+    if (target) target.scrollIntoView({ behavior: 'smooth' })
     else window.scrollTo(0, 0)
   }, [pathname, hash])
   return null
