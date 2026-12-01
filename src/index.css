@@ -84,6 +84,26 @@ html.fp-page::-webkit-scrollbar {
   display: none;
 }
 
+/* Tailwind v4 gives buttons the default arrow cursor; show the pointing hand on anything clickable,
+   and "not allowed" on disabled controls (e.g. Get instant quote before the questions are answered). */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  label:has(input[type='checkbox']:not(:disabled)),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='range']:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+}
+
 ::selection {
   background: rgb(91 140 255 / 0.35);
 }
@@ -214,7 +234,8 @@ html.fp-page::-webkit-scrollbar {
   }
   .btn-primary:disabled {
     opacity: 0.4;
-    pointer-events: none;
+    box-shadow: none;
+    background: var(--color-brand-400);
   }
   .btn-ghost {
     display: inline-flex;
