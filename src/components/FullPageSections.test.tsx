@@ -11,6 +11,9 @@ const SECTIONS: FullPageSection[] = ['one', 'two', 'three'].map((id) => ({
   content: <p>{id} content</p>,
 }))
 
+// jsdom has no layout: window.innerHeight is 768, so each section's stretch is 768 - 64 = 704px.
+const VIEWPORT = 704
+
 let currentHash = ''
 function HashSpy() {
   const { hash } = useLocation()
@@ -20,6 +23,15 @@ function HashSpy() {
   return null
 }
 
+/** Fake window scrolling: the component sits right under the 64px header at document top 64. */
+let scrollY = 0
+const scrollTo = (y: number) => {
+  scrollY = y
+  act(() => {
+    window.dispatchEvent(new Event('scroll'))
+  })
+}
+
 const setup = (hash = '') => {
   const utils = render(
     <MemoryRouter initialEntries={[`/page${hash}`]}>
@@ -27,96 +39,158 @@ const setup = (hash = '') => {
       <HashSpy />
     </MemoryRouter>,
   )
-  const container = utils.container.querySelector('[data-fullpage]') as HTMLElement
-  return { ...utils, container }
+  const root = utils.container.querySelector('[data-fullpage]') as HTMLElement
+  return { ...utils, root }
 }
 
 const activeId = (root: HTMLElement) => root.querySelector('.fp-active')?.id
-// Each wheel call is a new gesture unless `sameGesture` (events closer than the gesture gap).
-const wheel = (el: HTMLElement, deltaY: number, { sameGesture = false } = {}) => {
-  if (!sameGesture) act(() => vi.advanceTimersByTime(1000))
-  else act(() => vi.advanceTimersByTime(16))
-  fireEvent.wheel(el, { deltaY })
-}
+/** Let pending scroll events fire. */
+const nextFrame = () => act(() => vi.advanceTimersByTime(16))
 
 describe('FullPageSections', () => {
-  beforeEach(() => vi.useFakeTimers())
+  beforeEach(() => {
+    vi.useFakeTimers()
+    scrollY = 0
+    currentHash = ''
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrollY })
+    // Like a browser: scrollTo moves the page now, and the scroll event fires on a later frame.
+    vi.spyOn(window, 'scrollTo').mockImplementation(((opts: ScrollToOptions) => {
+      scrollY = opts.top ?? 0
+      setTimeout(() => window.dispatchEvent(new Event('scroll')), 0)
+    }) as typeof window.scrollTo)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.hasAttribute('data-fullpage') ? 64 - scrollY : 0
+      return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => ({}) }
+    })
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+  })
   afterEach(() => {
     cleanup()
+    vi.restoreAllMocks()
     vi.useRealTimers()
   })
 
-  it('starts on the first section with the others parked', () => {
-    const { container } = setup()
-    expect(activeId(container)).toBe('one')
-    expect(container.querySelectorAll('.fp-idle')).toHaveLength(2)
+  it('makes the page as tall as all sections, so the window gets a real scrollbar', () => {
+    const { root } = setup()
+    expect(root.style.height).toBe(`${3 * VIEWPORT}px`)
   })
 
-  it('moves one section per wheel gesture, both directions, and updates the hash', () => {
-    const { container } = setup()
-    wheel(container, 120)
-    expect(activeId(container)).toBe('two')
-    expect(currentHash).toBe('#two')
-    wheel(container, 120)
-    expect(activeId(container)).toBe('three')
-    wheel(container, -120)
-    expect(activeId(container)).toBe('two')
+  it('moves exactly one section per wheel gesture by scrolling the page (the scrollbar follows)', () => {
+    const { root } = setup()
+    act(() => vi.advanceTimersByTime(1000))
+    const notPrevented = fireEvent.wheel(window, { deltaY: 100 })
+    expect(notPrevented).toBe(false) // the page doesn't also scroll by the raw wheel amount
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: VIEWPORT, behavior: 'instant' })
+    nextFrame()
+    expect(activeId(root)).toBe('two')
   })
 
-  it('marks the outgoing section as leaving, then parks it after the transition', () => {
-    const { container } = setup()
-    wheel(container, 120)
-    expect(container.querySelector('.fp-leaving')?.id).toBe('one')
-    act(() => vi.advanceTimersByTime(900))
-    expect(container.querySelector('.fp-leaving')).toBeNull()
+  it('ignores trackpad inertia: one continuous flick never skips a section', () => {
+    setup()
+    act(() => vi.advanceTimersByTime(1000))
+    fireEvent.wheel(window, { deltaY: 120 })
+    for (let i = 0; i < 80; i++) {
+      act(() => vi.advanceTimersByTime(16)) // ~1.3s of momentum events
+      fireEvent.wheel(window, { deltaY: 60 })
+    }
+    expect(window.scrollTo).toHaveBeenCalledTimes(1)
   })
 
-  it('ignores trackpad inertia: one continuous gesture never skips a section', () => {
-    const { container } = setup()
-    wheel(container, 120)
-    for (let i = 0; i < 80; i++) wheel(container, 60, { sameGesture: true }) // ~1.3s of inertia
-    expect(activeId(container)).toBe('two')
+  it('wheels back up, and stays put at the first section', () => {
+    const { root } = setup()
+    scrollTo(VIEWPORT)
+    act(() => vi.advanceTimersByTime(1000))
+    fireEvent.wheel(window, { deltaY: -100 })
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'instant' })
+    nextFrame()
+    expect(activeId(root)).toBe('one')
+    act(() => vi.advanceTimersByTime(1000))
+    vi.mocked(window.scrollTo).mockClear()
+    fireEvent.wheel(window, { deltaY: -100 })
+    expect(window.scrollTo).not.toHaveBeenCalled()
   })
 
-  it('stays put at the first and last sections', () => {
-    const { container } = setup()
-    wheel(container, -120)
-    expect(activeId(container)).toBe('one')
-    wheel(container, 120)
-    wheel(container, 120)
-    wheel(container, 120)
-    expect(activeId(container)).toBe('three')
-  })
-
-  it('supports keyboard navigation', () => {
-    const { container } = setup()
+  it('moves one section per arrow / Page key', () => {
+    setup()
     act(() => vi.advanceTimersByTime(1000))
     fireEvent.keyDown(window, { key: 'ArrowDown' })
-    expect(activeId(container)).toBe('two')
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: VIEWPORT, behavior: 'instant' })
+    nextFrame()
     act(() => vi.advanceTimersByTime(1000))
-    fireEvent.keyDown(window, { key: 'End' })
-    expect(activeId(container)).toBe('three')
-    act(() => vi.advanceTimersByTime(1000))
-    fireEvent.keyDown(window, { key: 'PageUp' })
-    expect(activeId(container)).toBe('two')
+    fireEvent.keyDown(window, { key: 'PageDown' })
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 2 * VIEWPORT, behavior: 'instant' })
   })
 
-  it('opens the section named in the URL hash', () => {
-    const { container } = setup('#three')
-    expect(activeId(container)).toBe('three')
+  it('starts on the first section with the others parked', () => {
+    const { root } = setup()
+    expect(activeId(root)).toBe('one')
+    expect(root.querySelectorAll('.fp-idle')).toHaveLength(2)
+  })
+
+  it('follows scrollbar drags in both directions and keeps the hash in sync', () => {
+    const { root } = setup()
+    scrollTo(VIEWPORT)
+    expect(activeId(root)).toBe('two')
+    expect(currentHash).toBe('#two')
+    scrollTo(2 * VIEWPORT)
+    expect(activeId(root)).toBe('three')
+    scrollTo(VIEWPORT)
+    expect(activeId(root)).toBe('two')
+    scrollTo(0)
+    expect(activeId(root)).toBe('one')
+  })
+
+  it('switches when the next section reaches mid-screen', () => {
+    const { root } = setup()
+    scrollTo(VIEWPORT / 2 - 1)
+    expect(activeId(root)).toBe('one')
+    scrollTo(VIEWPORT / 2)
+    expect(activeId(root)).toBe('two')
+  })
+
+  it('animates out the previous section, then parks it', () => {
+    const { root } = setup()
+    scrollTo(VIEWPORT)
+    expect(root.querySelector('.fp-leaving')?.id).toBe('one')
+    act(() => vi.advanceTimersByTime(900))
+    expect(root.querySelector('.fp-leaving')).toBeNull()
+  })
+
+  it('keeps working after going through the whole page and back', () => {
+    const { root } = setup()
+    for (let pass = 0; pass < 2; pass++) {
+      for (const [y, id] of [[VIEWPORT, 'two'], [2 * VIEWPORT, 'three'], [VIEWPORT, 'two'], [0, 'one']] as const) {
+        scrollTo(y)
+        expect(activeId(root)).toBe(id)
+        expect(root.querySelector('.fp-leaving')).not.toBeNull()
+        act(() => vi.advanceTimersByTime(900))
+      }
+    }
   })
 
   it('jumps to a section from the dot navigation', () => {
-    const { container } = setup()
-    act(() => vi.advanceTimersByTime(1000))
+    const { root } = setup()
     fireEvent.click(screen.getByRole('button', { name: 'Section three' }))
-    expect(activeId(container)).toBe('three')
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 2 * VIEWPORT, behavior: 'instant' })
+    nextFrame()
+    expect(activeId(root)).toBe('three')
     expect(screen.getByRole('button', { name: 'Section three' }).getAttribute('aria-current')).toBe('step')
   })
 
+  it('opens the section named in the URL hash', () => {
+    const { root } = setup('#three')
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 2 * VIEWPORT, behavior: 'instant' })
+    nextFrame()
+    expect(activeId(root)).toBe('three')
+  })
+
   it('hides inactive sections from assistive tech and keyboard focus', () => {
-    const { container } = setup()
-    const two = container.querySelector('#two')!
+    const { root } = setup()
+    const two = root.querySelector('#two')!
     expect(two.getAttribute('aria-hidden')).toBe('true')
     expect(two.hasAttribute('inert')).toBe(true)
   })
