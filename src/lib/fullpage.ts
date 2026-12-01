@@ -23,43 +23,54 @@ export function locate(y: number, lengths: number[], viewport: number) {
 }
 
 /**
- * Tells a new wheel/trackpad swipe apart from the momentum of the previous one.
+ * Spots the start of each wheel/trackpad swipe, so a page can act once per swipe.
  *
- * After a swipe, macOS keeps sending wheel events for a second or two while the scroll glides to a
- * stop, so waiting for a pause between events misses swipes made during that glide. Momentum only
- * ever slows down, though. A new gesture starts when:
- * - there's a pause longer than `gapMs`, or
- * - the direction flips, or
- * - the deltas pick up again after they had started to decay (a fresh swipe during the glide).
- * Speed rising while a swipe is still accelerating doesn't count, so one swipe is one gesture.
+ * A trackpad swipe sends a burst of wheel events: jittery while the fingers move (for as long as
+ * the person keeps dragging), then a smooth glide that slows for a second or two (macOS momentum).
+ * The speed is smoothed over the last few events so jitter disappears, and then:
+ * - the first event after a pause, or after the direction flips, starts a swipe;
+ * - while the fingers are down the smoothed speed rises, which never starts another swipe;
+ * - once it has clearly slowed (the glide), a clear rise again means a new swipe, so a person can
+ *   swipe again mid-glide without waiting for it to end.
+ * `lockMs` after each swipe is a final guard against double-counting.
  */
-export function createGestureDetector(gapMs = 140) {
+export function createSwipeDetector({ lockMs = 300, resetGapMs = 200, smoothing = 6 } = {}) {
+  let recent: number[] = []
   let last = -Infinity
-  let dir = 0
+  let lastDir = 0
+  let lockUntil = -Infinity
   let peak = 0
-  let trough = Infinity
-  let decaying = false
-  return function isNewGesture(deltaY: number, now: number): boolean {
-    const abs = Math.abs(deltaY)
-    const d = Math.sign(deltaY)
-    const fresh = now - last > gapMs || (d !== 0 && d !== dir) || (decaying && abs > trough * 1.5 + 3)
+  let valley = Infinity
+  let slowing = false
+  const start = (now: number) => {
+    lockUntil = now + lockMs
+    peak = 0
+    valley = Infinity
+    slowing = false
+    return true
+  }
+  return function isNewSwipe(deltaY: number, now: number): boolean {
+    const dir = Math.sign(deltaY)
+    if (dir === 0) return false
+    const fresh = now - last > resetGapMs || dir !== lastDir
     last = now
-    if (fresh) {
-      dir = d
-      peak = abs
-      trough = abs
-      decaying = false
-      return true
-    }
-    if (!decaying) {
-      peak = Math.max(peak, abs)
-      if (abs < peak * 0.7) {
-        decaying = true // the glide has started: measure its lowest point from here
-        trough = abs
+    lastDir = dir
+    if (fresh) recent = []
+    recent.push(Math.abs(deltaY))
+    if (recent.length > smoothing) recent.shift()
+    const speed = recent.reduce((a, b) => a + b, 0) / recent.length
+
+    if (fresh) return now >= lockUntil ? start(now) : false
+    if (!slowing) {
+      peak = Math.max(peak, speed)
+      if (speed < peak * 0.6) {
+        slowing = true
+        valley = speed
       }
-    } else {
-      trough = Math.min(trough, abs)
+      return false
     }
+    valley = Math.min(valley, speed)
+    if (speed > valley * 1.6 + 4 && now >= lockUntil) return start(now)
     return false
   }
 }

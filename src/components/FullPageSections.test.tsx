@@ -89,35 +89,34 @@ describe('FullPageSections', () => {
     expect(activeId(root)).toBe('two')
   })
 
-  it('ignores trackpad inertia: one continuous flick never skips a section', () => {
-    setup()
-    act(() => vi.advanceTimersByTime(1000))
-    fireEvent.wheel(window, { deltaY: 120 })
-    for (let i = 0; i < 80; i++) {
-      act(() => vi.advanceTimersByTime(16)) // ~1.3s of momentum events
-      fireEvent.wheel(window, { deltaY: 60 })
+  /** Fire a run of wheel events 16ms apart, like a trackpad. */
+  const play = (deltas: number[]) => {
+    for (const d of deltas) {
+      act(() => vi.advanceTimersByTime(16))
+      fireEvent.wheel(window, { deltaY: d })
     }
-    expect(window.scrollTo).toHaveBeenCalledTimes(1)
-  })
+  }
+  const finger = [3, 8, 5, 14, 9, 22, 15, 30, 24, 40, 28, 37] // jittery, fingers on the trackpad
+  const glide = Array.from({ length: 70 }, (_, k) => Math.max(1, Math.round(40 * 0.93 ** (k + 1))))
 
-  it('moves again for a second trackpad swipe made during the first one’s momentum', () => {
+  it('moves exactly one section for one jittery trackpad swipe with its glide', () => {
     const { root } = setup()
     act(() => vi.advanceTimersByTime(1000))
-    const play = (deltas: number[]) => {
-      for (const d of deltas) {
-        act(() => vi.advanceTimersByTime(16))
-        fireEvent.wheel(window, { deltaY: d })
-      }
-    }
-    const ramp = [2, 5, 10, 18, 28, 36, 40]
-    const glide = Array.from({ length: 40 }, (_, k) => Math.max(1, Math.round(40 * 0.94 ** k)))
-    play([...ramp, ...glide.slice(0, 35)]) // first swipe, still gliding (~0.7s)
+    play([...finger, ...glide])
     nextFrame()
+    expect(window.scrollTo).toHaveBeenCalledTimes(1)
     expect(activeId(root)).toBe('two')
-    play([...ramp, ...glide]) // second swipe starts mid-glide, no pause
+  })
+
+  it('moves again for a second swipe made during the first one’s glide', () => {
+    const { root } = setup()
+    act(() => vi.advanceTimersByTime(1000))
+    play([...finger, ...glide.slice(0, 45)]) // second swipe starts ~0.9s in, mid-glide
     nextFrame()
-    expect(activeId(root)).toBe('three')
+    play([...finger, ...glide])
+    nextFrame()
     expect(window.scrollTo).toHaveBeenCalledTimes(2)
+    expect(activeId(root)).toBe('three')
   })
 
   it('wheels back up, and stays put at the first section', () => {

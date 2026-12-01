@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { createGestureDetector, locate } from '../lib/fullpage'
+import { createSwipeDetector, locate } from '../lib/fullpage'
 
 export interface FullPageSection {
   id: string
@@ -14,6 +14,8 @@ const LEAVE_MS = 850
 const HEADER_PX = 64
 /** After moving a section, ignore further moves this long (key repeat, double-fires). */
 const MOVE_LOCK_MS = 250
+/** Overflow up to this many pixels is clipped (it's bottom padding) instead of scrolled. */
+const SMALL_OVERFLOW_PX = 48
 
 /**
  * Full-screen slides driven by the page's own scrollbar. The page is as tall as all sections
@@ -38,7 +40,12 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
   const [active, setActive] = useState(0)
   const [leaving, setLeaving] = useState<number | null>(null)
 
-  const lengths = sections.map((_, i) => Math.max(viewport, Math.ceil(heights[i] ?? 0)))
+  // A section only scrolls inside when it's clearly taller than the screen. A few pixels over
+  // (about its bottom padding) is treated as fitting, so a swipe never gets spent on 2px of scrolling.
+  const lengths = sections.map((_, i) => {
+    const h = Math.ceil(heights[i] ?? 0)
+    return h > viewport + SMALL_OVERFLOW_PX ? h : viewport
+  })
   const layout = locate(0, lengths, viewport)
 
   // Latest values for the scroll handler, which is registered once.
@@ -107,21 +114,25 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
     }
 
     // Wheel / trackpad
-    // Each gesture (a run of wheel events, including trackpad inertia) does one thing: either it
-    // scrolls inside a tall section, or it moves one section. Never both, and never two sections.
-    const isNewGesture = createGestureDetector()
-    let gesture: 'fresh' | 'scrolling-inside' | 'moved' = 'fresh'
+    // Wheel / trackpad: one decision per swipe. When a new swipe starts (see createSwipeDetector),
+    // it either scrolls inside a section taller than the screen or moves one section. The rest of
+    // that swipe, momentum glide included, never makes a second decision.
+    const isNewSwipe = createSwipeDetector()
+    let swipe: 'scrolling-inside' | 'moved' = 'moved'
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return // pinch-zoom, sideways
-      if (isNewGesture(e.deltaY, Date.now())) gesture = 'fresh'
       const dir = e.deltaY > 0 ? 1 : -1
-      if (gesture !== 'moved' && canScrollInside(dir)) {
-        gesture = 'scrolling-inside'
-        return
+      if (isNewSwipe(e.deltaY, Date.now())) {
+        if (canScrollInside(dir)) swipe = 'scrolling-inside'
+        else {
+          swipe = 'moved'
+          e.preventDefault()
+          go(dir)
+          return
+        }
       }
+      if (swipe === 'scrolling-inside' && canScrollInside(dir)) return // native scroll inside the section
       e.preventDefault()
-      // A swipe that arrives during the short post-move lock keeps trying until the lock ends.
-      if (gesture === 'fresh' && go(dir)) gesture = 'moved'
     }
 
     // Touch
@@ -305,7 +316,7 @@ export function SlideItem({
  * very bottom keeps the counter clear of the footer.
  */
 export function SectionFrame({ children, last = false }: { children: ReactNode; last?: boolean }) {
-  const layout = last ? 'pt-16 md:pt-24' : 'flex-1 justify-center py-16'
+  const layout = last ? 'pt-16 md:pt-24 short:pt-10' : 'flex-1 justify-center py-16 short:py-8'
   return (
     <div className={`mx-auto flex w-full max-w-7xl flex-col px-5 md:px-8 ${layout}`}>{children}</div>
   )

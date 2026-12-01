@@ -21,19 +21,19 @@ function Hero({ hero }: { hero?: Unit }) {
             </span>
           </SlideItem>
           <SlideItem i={1}>
-            <h1 className="mt-6 text-5xl leading-[1.02] font-semibold tracking-[-0.035em] text-white md:text-7xl">
+            <h1 className="mt-6 text-5xl leading-[1.02] font-semibold tracking-[-0.035em] text-white short:mt-4 md:text-7xl short:md:text-6xl">
               Flagship tech.
               <br />
               <span className="text-gradient">Up to 60% less.</span>
             </h1>
           </SlideItem>
           <SlideItem i={2}>
-            <p className="mt-6 max-w-xl text-lg text-slate-400">
+            <p className="mt-6 max-w-xl text-lg text-slate-400 short:mt-4">
               Certified refurbished phones, laptops and tablets. Tested on 30+ points, wiped to NIST standard, and backed
               by a 12-month warranty. You see the battery health and repair history of the exact unit before you buy.
             </p>
           </SlideItem>
-          <SlideItem i={3} className="mt-8 flex flex-wrap gap-3">
+          <SlideItem i={3} className="mt-8 flex flex-wrap gap-3 short:mt-6">
             <Link to="/shop" className="btn-primary">
               Shop devices
               <span aria-hidden>→</span>
@@ -42,7 +42,7 @@ function Hero({ hero }: { hero?: Unit }) {
               Get a trade-in quote
             </Link>
           </SlideItem>
-          <SlideItem as="dl" i={4} className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-white/10 pt-6">
+          <SlideItem as="dl" i={4} className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-white/10 pt-6 short:mt-8 short:pt-4">
             {[
               ['30+', 'point inspection'],
               ['85%+', 'battery minimum'],
@@ -105,15 +105,15 @@ function WhySecondByte() {
         <p className="eyebrow">Why Second Byte</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white md:text-5xl">Refurbished, without the gamble.</h2>
       </SlideItem>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        <SlideItem i={1} className="glass relative overflow-hidden rounded-3xl p-7 md:col-span-2">
+      <div className="mt-10 grid gap-4 short:mt-6 md:grid-cols-3">
+        <SlideItem i={1} className="glass relative overflow-hidden rounded-3xl p-7 short:p-5 md:col-span-2">
           <div className="absolute -top-20 -right-20 size-64 rounded-full bg-brand-500/15 blur-3xl" />
           <p className="eyebrow">01 · Price</p>
           <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">Pay for the device, not the box.</h3>
           <p className="mt-2 max-w-md text-slate-400">
             An iPhone 14 is $389 here vs. $699 new. Same performance, same apps, $310 left in your pocket.
           </p>
-          <div className="mt-6 flex items-end gap-3">
+          <div className="mt-6 flex items-end gap-3 short:mt-4">
             <div className="fp-bar h-24 w-16 rounded-xl bg-white/10" title="New price" />
             <div className="fp-bar h-[54px] w-16 rounded-xl bg-brand-400 shadow-[0_0_30px] shadow-brand-400/40 [animation-delay:900ms]" title="Our price" />
             <p className="ml-2 text-sm text-slate-400">
@@ -123,7 +123,7 @@ function WhySecondByte() {
             </p>
           </div>
         </SlideItem>
-        <SlideItem i={2} className="glass rounded-3xl p-7">
+        <SlideItem i={2} className="glass rounded-3xl p-7 short:p-5">
           <p className="eyebrow">02 · Passport</p>
           <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">No mystery devices.</h3>
           <p className="mt-2 text-slate-400">
@@ -131,12 +131,12 @@ function WhySecondByte() {
             buy.
           </p>
         </SlideItem>
-        <SlideItem i={3} className="glass rounded-3xl p-7">
+        <SlideItem i={3} className="glass rounded-3xl p-7 short:p-5">
           <p className="eyebrow">03 · Warranty</p>
           <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">12 months, included.</h3>
           <p className="mt-2 text-slate-400">30-day returns, no questions. Extend to 24 months with accident cover.</p>
         </SlideItem>
-        <SlideItem i={4} className="glass flex flex-col justify-between gap-6 rounded-3xl p-7 md:col-span-2 md:flex-row md:items-center">
+        <SlideItem i={4} className="glass flex flex-col justify-between gap-6 rounded-3xl p-7 short:p-5 md:col-span-2 md:flex-row md:items-center">
           <div>
             <p className="eyebrow">Trade in</p>
             <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">Your old phone is worth something.</h3>
