@@ -1,3 +1,5 @@
+<p><img src="public/favicon.svg" width="72" alt="SecondByte logo"></p>
+
 # Second Byte
 
 [![CI](https://github.com/jordicassar/SecondByte/actions/workflows/ci.yml/badge.svg)](https://github.com/jordicassar/SecondByte/actions/workflows/ci.yml)
