@@ -230,6 +230,8 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
   return (
     <div ref={rootRef} data-fullpage className="relative" style={{ height: layout.total || undefined }}>
       <div ref={stageRef} className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden">
+        {/* One background for every slide: the grid stays still while slides move over it */}
+        <div aria-hidden className="grid-bg pointer-events-none absolute inset-0" />
         {sections.map((s, i) => {
           const state = i === active ? 'fp-active' : i === leaving ? 'fp-leaving' : 'fp-idle'
           return (
