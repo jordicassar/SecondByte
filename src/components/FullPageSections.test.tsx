@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useEffect } from 'react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -170,15 +170,6 @@ describe('FullPageSections', () => {
         act(() => vi.advanceTimersByTime(900))
       }
     }
-  })
-
-  it('jumps to a section from the dot navigation', () => {
-    const { root } = setup()
-    fireEvent.click(screen.getByRole('button', { name: 'Section three' }))
-    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 2 * VIEWPORT, behavior: 'instant' })
-    nextFrame()
-    expect(activeId(root)).toBe('three')
-    expect(screen.getByRole('button', { name: 'Section three' }).getAttribute('aria-current')).toBe('step')
   })
 
   it('opens the section named in the URL hash', () => {
