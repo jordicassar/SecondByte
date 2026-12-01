@@ -246,35 +246,6 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
           <div ref={progressRef} className="h-full w-0 bg-leaf-400 shadow-[0_0_10px] shadow-leaf-400" />
         </div>
 
-        {/* Section dots */}
-        <nav aria-label="Page sections" className="absolute top-1/2 right-3 z-20 -translate-y-1/2 md:right-6">
-          <ol className="flex flex-col items-end gap-3">
-            {sections.map((s, i) => (
-              <li key={s.id}>
-                <button
-                  onClick={() => scrollToSection(i)}
-                  aria-label={s.label}
-                  aria-current={i === active ? 'step' : undefined}
-                  className="group flex items-center gap-3 py-1"
-                >
-                  <span
-                    className={`hidden rounded-full bg-ink-900/80 px-2.5 py-1 text-xs whitespace-nowrap backdrop-blur transition md:block ${
-                      i === active ? 'text-white opacity-100' : 'text-slate-400 opacity-0 group-hover:opacity-100'
-                    }`}
-                  >
-                    {s.label}
-                  </span>
-                  <span
-                    className={`block w-1.5 rounded-full transition-all duration-500 ${
-                      i === active ? 'h-6 bg-leaf-400 shadow-[0_0_10px] shadow-leaf-400' : 'h-1.5 bg-white/30 group-hover:bg-white/60'
-                    }`}
-                  />
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
         {/* Counter + scroll hint */}
         <div className="pointer-events-none absolute bottom-5 left-5 z-20 hidden font-mono text-[11px] tracking-widest text-slate-500 sm:block md:left-8">
           <span className="text-white">{String(active + 1).padStart(2, '0')}</span> / {String(sections.length).padStart(2, '0')}
@@ -314,14 +285,14 @@ export function SlideItem({
 }
 
 /**
- * Standard section frame: content vertically centred in a full-height slide, with room for the
- * dots and counter. `last` is for the final slide, which is followed by the footer: content starts
- * at the top, and extra space at the very bottom keeps the counter clear of the footer.
+ * Standard section frame: content vertically centred in a full-height slide. `last` is for the
+ * final slide, which is followed by the footer: content starts at the top, and extra space at the
+ * very bottom keeps the counter clear of the footer.
  */
 export function SectionFrame({ children, last = false }: { children: ReactNode; last?: boolean }) {
   const layout = last ? 'pt-16 md:pt-24' : 'flex-1 justify-center py-16'
   return (
-    <div className={`mx-auto flex w-full max-w-7xl flex-col px-5 pr-12 md:px-8 md:pr-24 ${layout}`}>{children}</div>
+    <div className={`mx-auto flex w-full max-w-7xl flex-col px-5 md:px-8 ${layout}`}>{children}</div>
   )
 }
 
