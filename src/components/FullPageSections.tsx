@@ -68,6 +68,13 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
     }
   }, [navigate])
 
+  // These pages move by gesture and the Scroll button, so hide the window's scrollbar while mounted.
+  // The page still scrolls exactly as before; only the bar is hidden.
+  useEffect(() => {
+    document.documentElement.classList.add('fp-page')
+    return () => document.documentElement.classList.remove('fp-page')
+  }, [])
+
   // One wheel / swipe / key gesture = one section. The page scroll itself moves, so the
   // scrollbar always reflects where you are; the scroll listener above does the transition.
   const lockUntil = useRef(0)
@@ -251,13 +258,22 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
           <span className="text-white">{String(active + 1).padStart(2, '0')}</span> / {String(sections.length).padStart(2, '0')}
           <span className="ml-3 uppercase">{current.label}</span>
         </div>
-        {active < sections.length - 1 && (
+        {/* Next section / back to top: the visible way to move without a scrollbar */}
+        {active < sections.length - 1 ? (
           <button
             onClick={() => scrollToSection(active + 1)}
-            className="absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-1 text-[10px] tracking-widest text-slate-500 uppercase transition hover:text-white md:flex"
+            aria-label="Next section"
+            className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1 rounded-full bg-ink-950/60 px-3 pt-1.5 pb-1 text-[10px] tracking-widest text-slate-400 uppercase backdrop-blur transition hover:text-white"
           >
             Scroll
             <span className="fp-hint block h-6 w-px bg-gradient-to-b from-leaf-400 to-transparent" />
+          </button>
+        ) : (
+          <button
+            onClick={() => scrollToSection(0)}
+            className="absolute right-[max(1.25rem,env(safe-area-inset-right,0px))] bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-20 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/70 px-3.5 py-1.5 text-xs text-slate-300 backdrop-blur transition hover:border-white/25 hover:text-white"
+          >
+            <span aria-hidden>↑</span> Back to top
           </button>
         )}
       </div>

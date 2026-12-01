@@ -125,6 +125,23 @@ describe('FullPageSections', () => {
     expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 2 * VIEWPORT, behavior: 'instant' })
   })
 
+  it('hides the window scrollbar only while mounted', () => {
+    const { unmount } = setup()
+    expect(document.documentElement.classList.contains('fp-page')).toBe(true)
+    unmount()
+    expect(document.documentElement.classList.contains('fp-page')).toBe(false)
+  })
+
+  it('has a Scroll button that moves to the next section, and Back to top on the last', () => {
+    const { root, getByRole } = setup()
+    fireEvent.click(getByRole('button', { name: 'Next section' }))
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: VIEWPORT, behavior: 'instant' })
+    scrollTo(2 * VIEWPORT)
+    expect(activeId(root)).toBe('three')
+    fireEvent.click(getByRole('button', { name: /Back to top/ }))
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'instant' })
+  })
+
   it('starts on the first section with the others parked', () => {
     const { root } = setup()
     expect(activeId(root)).toBe('one')
