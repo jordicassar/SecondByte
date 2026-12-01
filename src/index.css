@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Short windows (laptops with browser toolbars): tighter vertical spacing so slides fit. */
+@custom-variant short (@media (max-height: 820px));
+
 @theme {
   /* Midnight: deep indigo neutrals */
   --color-ink-950: #070b1f;
