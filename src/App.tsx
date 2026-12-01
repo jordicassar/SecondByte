@@ -13,9 +13,10 @@ import TradeIn from './pages/TradeIn'
 function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    // HashRouter: in-page anchors arrive as /how-we-refurbish#grading
+    // HashRouter: in-page anchors arrive as /how-we-refurbish#grading.
+    // Full-page sections handle their own anchors, so only scroll ordinary pages.
     const target = hash ? document.getElementById(hash.slice(1)) : null
-    if (target) target.scrollIntoView({ behavior: 'smooth' })
+    if (target && !target.closest('[data-fullpage]')) target.scrollIntoView({ behavior: 'smooth' })
     else window.scrollTo(0, 0)
   }, [pathname, hash])
   return null
@@ -31,7 +32,12 @@ function NotFound() {
   )
 }
 
+/** Pages built from full-screen slides render the footer inside their last slide. */
+const FULL_PAGE_ROUTES = ['/', '/how-we-refurbish']
+
 export default function App() {
+  const { pathname } = useLocation()
+  const fullPage = FULL_PAGE_ROUTES.includes(pathname)
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollManager />
@@ -48,7 +54,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <Footer />
+      {!fullPage && <Footer />}
     </div>
   )
 }
