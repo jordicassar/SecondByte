@@ -1,0 +1,20 @@
+{
+  "_note": "Placeholder values for the prototype, not market prices.",
+  "multipliers": { "A": 1.0, "B": 0.75, "C": 0.5 },
+  "lockDays": 14,
+  "models": [
+    { "id": "iphone-15-pro", "category": "phone", "model": "iPhone 15 Pro", "basePrice": 520 },
+    { "id": "iphone-15", "category": "phone", "model": "iPhone 15", "basePrice": 400 },
+    { "id": "iphone-14", "category": "phone", "model": "iPhone 14", "basePrice": 260 },
+    { "id": "iphone-13", "category": "phone", "model": "iPhone 13", "basePrice": 190 },
+    { "id": "iphone-se-3", "category": "phone", "model": "iPhone SE (3rd gen)", "basePrice": 90 },
+    { "id": "galaxy-s23", "category": "phone", "model": "Galaxy S23", "basePrice": 220 },
+    { "id": "pixel-8", "category": "phone", "model": "Pixel 8", "basePrice": 180 },
+    { "id": "macbook-air-m2", "category": "laptop", "model": "MacBook Air 13\" M2", "basePrice": 480 },
+    { "id": "macbook-pro-14-m1", "category": "laptop", "model": "MacBook Pro 14\" M1 Pro", "basePrice": 700 },
+    { "id": "dell-xps-13", "category": "laptop", "model": "Dell XPS 13", "basePrice": 300 },
+    { "id": "thinkpad-x1c", "category": "laptop", "model": "ThinkPad X1 Carbon", "basePrice": 320 },
+    { "id": "ipad-10", "category": "tablet", "model": "iPad (10th gen)", "basePrice": 170 },
+    { "id": "ipad-air-5", "category": "tablet", "model": "iPad Air (5th gen)", "basePrice": 260 }
+  ]
+}
