@@ -107,7 +107,7 @@ export default function TradeIn() {
             <select
               value={modelId}
               onChange={(e) => reset(() => setModelId(e.target.value))}
-              className="field mt-4 bg-ink-900"
+              className="field select mt-4 bg-ink-900"
               aria-label="Model"
             >
               <option value="">Select your model…</option>

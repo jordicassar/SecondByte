@@ -147,7 +147,7 @@ export default function Shop() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as Sort)}
-                className="rounded-full border border-white/10 bg-ink-900 px-3 py-1.5 text-white"
+                className="select rounded-full border border-white/10 bg-ink-900 py-1.5 pl-3.5 !pr-9 !bg-[position:right_0.75rem_center] text-white"
               >
                 <option value="featured">Featured</option>
                 <option value="price-asc">Price: low to high</option>
