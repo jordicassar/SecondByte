@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { locate } from '../lib/fullpage'
+import { createGestureDetector, locate } from '../lib/fullpage'
 
 export interface FullPageSection {
   id: string
@@ -12,8 +12,8 @@ export interface FullPageSection {
 const LEAVE_MS = 850
 /** Height of the sticky site header (top-16). */
 const HEADER_PX = 64
-/** Wheel events closer together than this belong to the same gesture (incl. trackpad inertia). */
-const GESTURE_GAP = 140
+/** After moving a section, ignore further moves this long (key repeat, double-fires). */
+const MOVE_LOCK_MS = 250
 
 /**
  * Full-screen slides driven by the page's own scrollbar. The page is as tall as all sections
@@ -93,36 +93,35 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
       const inner = Math.max(p.lengths[p.index] - p.viewport, 0)
       return dir > 0 ? p.y < p.starts[p.index] + inner - 1 : p.offset > 1
     }
-    const go = (dir: 1 | -1) => {
-      if (Date.now() < lockUntil.current) return
+    /** Move one section. Returns false when it couldn't (locked, or already at the first/last). */
+    const go = (dir: 1 | -1): boolean => {
+      if (Date.now() < lockUntil.current) return false
       const p = position()
       const t = p.index + dir
-      if (!p.viewport || t < 0 || t >= p.lengths.length) return
-      lockUntil.current = Date.now() + LEAVE_MS
+      if (!p.viewport || t < 0 || t >= p.lengths.length) return false
+      lockUntil.current = Date.now() + MOVE_LOCK_MS
       // Going down you land at the top of the next section; going up, at the bottom of the previous one.
       const land = dir > 0 ? p.starts[t] : p.starts[t] + Math.max(p.lengths[t] - p.viewport, 0)
       window.scrollTo({ top: window.scrollY - p.y + land, behavior: 'instant' })
+      return true
     }
 
     // Wheel / trackpad
     // Each gesture (a run of wheel events, including trackpad inertia) does one thing: either it
     // scrolls inside a tall section, or it moves one section. Never both, and never two sections.
-    let lastWheel = 0
+    const isNewGesture = createGestureDetector()
     let gesture: 'fresh' | 'scrolling-inside' | 'moved' = 'fresh'
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return // pinch-zoom, sideways
-      const now = Date.now()
-      if (now - lastWheel > GESTURE_GAP) gesture = 'fresh'
-      lastWheel = now
+      if (isNewGesture(e.deltaY, Date.now())) gesture = 'fresh'
       const dir = e.deltaY > 0 ? 1 : -1
       if (gesture !== 'moved' && canScrollInside(dir)) {
         gesture = 'scrolling-inside'
         return
       }
       e.preventDefault()
-      if (gesture !== 'fresh') return
-      gesture = 'moved'
-      go(dir)
+      // A swipe that arrives during the short post-move lock keeps trying until the lock ends.
+      if (gesture === 'fresh' && go(dir)) gesture = 'moved'
     }
 
     // Touch

@@ -21,3 +21,45 @@ export function locate(y: number, lengths: number[], viewport: number) {
   const offset = Math.min(Math.max(y - starts[index], 0), Math.max(lengths[index] - viewport, 0))
   return { index, offset, starts, total }
 }
+
+/**
+ * Tells a new wheel/trackpad swipe apart from the momentum of the previous one.
+ *
+ * After a swipe, macOS keeps sending wheel events for a second or two while the scroll glides to a
+ * stop, so waiting for a pause between events misses swipes made during that glide. Momentum only
+ * ever slows down, though. A new gesture starts when:
+ * - there's a pause longer than `gapMs`, or
+ * - the direction flips, or
+ * - the deltas pick up again after they had started to decay (a fresh swipe during the glide).
+ * Speed rising while a swipe is still accelerating doesn't count, so one swipe is one gesture.
+ */
+export function createGestureDetector(gapMs = 140) {
+  let last = -Infinity
+  let dir = 0
+  let peak = 0
+  let trough = Infinity
+  let decaying = false
+  return function isNewGesture(deltaY: number, now: number): boolean {
+    const abs = Math.abs(deltaY)
+    const d = Math.sign(deltaY)
+    const fresh = now - last > gapMs || (d !== 0 && d !== dir) || (decaying && abs > trough * 1.5 + 3)
+    last = now
+    if (fresh) {
+      dir = d
+      peak = abs
+      trough = abs
+      decaying = false
+      return true
+    }
+    if (!decaying) {
+      peak = Math.max(peak, abs)
+      if (abs < peak * 0.7) {
+        decaying = true // the glide has started: measure its lowest point from here
+        trough = abs
+      }
+    } else {
+      trough = Math.min(trough, abs)
+    }
+    return false
+  }
+}
