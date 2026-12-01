@@ -50,26 +50,44 @@ function Choice<T extends string>({
   )
 }
 
+/** The model list's last option: the visitor types a model that isn't listed. */
+const OTHER = '__other'
+const OTHER_EXAMPLES: Record<Category, string> = {
+  phone: 'e.g. Galaxy S21, iPhone 12 mini, OnePlus 11',
+  laptop: 'e.g. Surface Laptop 5, MacBook Pro 16" 2021, HP Spectre x360',
+  tablet: 'e.g. Galaxy Tab S8, iPad mini (6th gen), Surface Pro 9',
+}
+
 export default function TradeIn() {
   const { data: models } = useAsync(getTradeInModels)
   const [category, setCategory] = useState<Category>('phone')
   const [modelId, setModelId] = useState('')
+  const [customModel, setCustomModel] = useState('')
   const [powersOn, setPowersOn] = useState<'yes' | 'no' | null>(null)
   const [screen, setScreen] = useState<Grade | null>(null)
   const [body, setBody] = useState<Grade | null>(null)
   const [quote, setQuote] = useState<TradeInQuote | null>(null)
+  // A typed (unlisted) model has no price data, so it gets a by-hand quote instead of a made-up number.
+  const [manual, setManual] = useState<{ model: string; grade: Grade } | null>(null)
   const [busy, setBusy] = useState(false)
 
   const options = useMemo(() => (models ?? []).filter((m) => m.category === category), [models, category])
-  const ready = modelId && powersOn === 'yes' && screen && body
+  const isOther = modelId === OTHER
+  const modelChosen = isOther ? customModel.trim().length >= 2 : !!modelId
+  const ready = modelChosen && powersOn === 'yes' && screen && body
 
   const reset = (fn: () => void) => {
     fn()
     setQuote(null)
+    setManual(null)
   }
 
   const submit = async () => {
     if (!ready) return
+    if (isOther) {
+      setManual({ model: customModel.trim(), grade: worst(screen!, body!) })
+      return
+    }
     setBusy(true)
     const q = await getQuote(modelId, worst(screen!, body!))
     setQuote(q ?? null)
@@ -95,7 +113,7 @@ export default function TradeIn() {
               {(['phone', 'laptop', 'tablet'] as Category[]).map((c) => (
                 <button
                   key={c}
-                  onClick={() => reset(() => { setCategory(c); setModelId('') })}
+                  onClick={() => reset(() => { setCategory(c); setModelId(''); setCustomModel('') })}
                   className={`rounded-full px-4 py-1.5 text-sm capitalize transition ${
                     category === c ? 'bg-white text-ink-950' : 'text-slate-400 hover:text-white'
                   }`}
@@ -114,7 +132,27 @@ export default function TradeIn() {
               {options.map((m) => (
                 <option key={m.id} value={m.id}>{m.model}</option>
               ))}
+              <option value={OTHER}>Other (type your model)</option>
             </select>
+            {isOther && (
+              <div className="mt-4 animate-rise">
+                <label htmlFor="custom-model" className="text-sm text-slate-300">
+                  Which {category} do you have?
+                </label>
+                <input
+                  id="custom-model"
+                  value={customModel}
+                  onChange={(e) => reset(() => setCustomModel(e.target.value))}
+                  onKeyDown={(e) => e.key === 'Enter' && submit()}
+                  placeholder={OTHER_EXAMPLES[category]}
+                  maxLength={80}
+                  autoComplete="off"
+                  autoFocus
+                  className="field mt-2"
+                />
+                <p className="mt-2 text-xs text-slate-500">Brand and model, plus storage if you know it.</p>
+              </div>
+            )}
           </section>
 
           <section className="glass rounded-3xl p-6">
@@ -156,6 +194,19 @@ export default function TradeIn() {
                   recycle it free of charge.
                 </p>
               </div>
+            ) : manual ? (
+              <div className="relative mt-4 animate-rise">
+                <p className="text-2xl font-semibold text-white">We’ll price this one by hand.</p>
+                <p className="mt-2 text-slate-300">
+                  {manual.model} · condition grade <span className="font-mono">{manual.grade}</span>
+                </p>
+                <p className="mt-4 text-sm text-slate-400">
+                  This model isn’t in our instant-price list yet, so a technician checks what it’s worth and sends
+                  your quote within 1 business day. Once you accept it, it’s locked for {TRADE_IN_LOCK_DAYS} days.
+                </p>
+                <p className="mt-3 text-xs text-slate-500">Prototype: no request is sent.</p>
+                <Link to="/shop" className="btn-ghost mt-6 w-full">Browse devices meanwhile →</Link>
+              </div>
             ) : quote ? (
               <div className="relative mt-4 animate-rise">
                 <p className="text-6xl font-semibold tracking-tight text-white">{usd(quote.amount)}</p>
@@ -182,7 +233,7 @@ export default function TradeIn() {
                 <p className="text-6xl font-semibold tracking-tight text-white/20">$—</p>
                 <p className="mt-2 text-sm text-slate-400">Answer the questions to see your offer.</p>
                 <button onClick={submit} disabled={!ready || busy} className="btn-primary mt-6 w-full">
-                  {busy ? 'Calculating…' : 'Get instant quote'}
+                  {busy ? 'Calculating…' : isOther ? 'Request a quote' : 'Get instant quote'}
                 </button>
               </div>
             )}
