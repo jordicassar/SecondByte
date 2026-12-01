@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import DeviceArt from '../components/DeviceArt'
+import Reveal from '../components/Reveal'
 import ProductCard from '../components/ProductCard'
 import { getUnits } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
@@ -96,7 +97,7 @@ export default function Home() {
       {/* Value props: bento */}
       <section className="mx-auto max-w-7xl px-5">
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="glass relative overflow-hidden rounded-3xl p-7 md:col-span-2">
+          <Reveal className="glass relative overflow-hidden rounded-3xl p-7 md:col-span-2">
             <div className="absolute -top-20 -right-20 size-64 rounded-full bg-leaf-500/15 blur-3xl" />
             <p className="eyebrow">01 · Price</p>
             <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">Pay for the device, not the box.</h3>
@@ -104,29 +105,29 @@ export default function Home() {
               An iPhone 14 is $389 here vs. $699 new. Same performance, same apps, $310 left in your pocket.
             </p>
             <div className="mt-6 flex items-end gap-3">
-              <div className="h-24 w-16 rounded-xl bg-white/10" title="New price" />
-              <div className="h-[54px] w-16 rounded-xl bg-leaf-400 shadow-[0_0_30px] shadow-leaf-400/40" title="Our price" />
+              <div className="reveal-bar h-24 w-16 rounded-xl bg-white/10" title="New price" />
+              <div className="reveal-bar h-[54px] w-16 rounded-xl bg-leaf-400 shadow-[0_0_30px] shadow-leaf-400/40" title="Our price" />
               <p className="ml-2 text-sm text-slate-400">
                 <span className="font-mono text-white">$699</span> new
                 <br />
                 <span className="font-mono text-leaf-300">$389</span> Second Byte
               </p>
             </div>
-          </div>
-          <div className="glass rounded-3xl p-7">
+          </Reveal>
+          <Reveal className="glass rounded-3xl p-7" delay={120}>
             <p className="eyebrow">02 · Passport</p>
             <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">No mystery devices.</h3>
             <p className="mt-2 text-slate-400">
               Battery health, every test result, parts replaced and the data-erasure certificate, for the exact serial
               you buy.
             </p>
-          </div>
-          <div className="glass rounded-3xl p-7">
+          </Reveal>
+          <Reveal className="glass rounded-3xl p-7">
             <p className="eyebrow">03 · Warranty</p>
             <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">12 months, included.</h3>
             <p className="mt-2 text-slate-400">30-day returns, no questions. Extend to 24 months with accident cover.</p>
-          </div>
-          <div className="glass flex flex-col justify-between gap-6 rounded-3xl p-7 md:col-span-2 md:flex-row md:items-center">
+          </Reveal>
+          <Reveal delay={120} className="glass flex flex-col justify-between gap-6 rounded-3xl p-7 md:col-span-2 md:flex-row md:items-center">
             <div>
               <p className="eyebrow">Trade in</p>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">Your old phone is worth something.</h3>
@@ -137,13 +138,13 @@ export default function Home() {
             <Link to="/trade-in" className="btn-primary shrink-0">
               Get my quote →
             </Link>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* Best sellers */}
       <section className="mx-auto mt-24 max-w-7xl px-5">
-        <div className="flex items-end justify-between gap-4">
+        <Reveal className="flex items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Best sellers</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white md:text-4xl">In stock right now</h2>
@@ -151,10 +152,14 @@ export default function Home() {
           <Link to="/shop" className="text-sm text-slate-400 hover:text-white">
             View all →
           </Link>
-        </div>
+        </Reveal>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {units
-            ? featured.map((u) => <ProductCard key={u.serial} unit={u} />)
+            ? featured.map((u, i) => (
+                <Reveal key={u.serial} delay={i * 90}>
+                  <ProductCard unit={u} />
+                </Reveal>
+              ))
             : Array.from({ length: 4 }, (_, i) => <div key={i} className="glass h-80 animate-pulse rounded-3xl" />)}
         </div>
       </section>
