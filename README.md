@@ -1,5 +1,9 @@
 # Second Byte
 
+[![CI](https://github.com/jordicassar/SecondByte/actions/workflows/ci.yml/badge.svg)](https://github.com/jordicassar/SecondByte/actions/workflows/ci.yml)
+[![Deploy](https://github.com/jordicassar/SecondByte/actions/workflows/deploy.yml/badge.svg)](https://github.com/jordicassar/SecondByte/actions/workflows/deploy.yml)
+[![CodeQL](https://github.com/jordicassar/SecondByte/actions/workflows/codeql.yml/badge.svg)](https://github.com/jordicassar/SecondByte/actions/workflows/codeql.yml)
+
 **Live site: https://jordicassar.github.io/SecondByte/**
 
 Second Byte is a storefront for certified refurbished phones, laptops and tablets. Every listing is one physical device, and each one comes with a **Device Passport**: battery health, functional test results, parts replaced, and a NIST SP 800-88 data-erasure certificate.
@@ -48,6 +52,25 @@ React 19 + TypeScript, Vite, Tailwind CSS 4, React Router (`HashRouter`, so refr
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
+```
+
+## CI/CD and branch rules
+
+`main` is protected. Every change goes through a pull request, and it can only merge once these checks pass:
+
+| Check | What it does |
+| --- | --- |
+| **Lint, typecheck, test, build** | `npm ci`, `npm audit` (fails on high/critical), oxlint with warnings as errors, `tsc`, Vitest unit tests, production build |
+| **Dependency review** | Blocks PRs that add a dependency with a known high-severity vulnerability |
+| **CodeQL analysis** | Static security analysis of the TypeScript and the workflows (also runs weekly) |
+
+When a PR merges, [`deploy.yml`](.github/workflows/deploy.yml) re-runs the full CI on the merged commit and publishes the exact build it tested. If CI fails, nothing deploys. Dependabot opens weekly update PRs for npm packages and Actions.
+
+The tests cover the mock data (business rules like the 85% battery minimum), the trade-in quote math, and the cart (totals, protection plans, student discount, persistence):
+
+```bash
+npm test          # run once
+npm run test:watch
 ```
 
 ## Project layout
