@@ -26,7 +26,6 @@ const SECTIONS: FullPageSection[] = [
     label: 'Overview',
     content: (
       <SectionFrame>
-        <div className="grid-bg pointer-events-none absolute inset-0" />
         <div className="relative grid items-center gap-12 lg:grid-cols-[1.3fr_1fr]">
           <div>
             <SlideItem i={0}>
