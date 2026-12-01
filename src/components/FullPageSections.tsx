@@ -33,7 +33,6 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
   const rootRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const contentRefs = useRef<(HTMLDivElement | null)[]>([])
-  const progressRef = useRef<HTMLDivElement>(null)
 
   const [viewport, setViewport] = useState(0)
   const [heights, setHeights] = useState<number[]>(() => sections.map(() => 0))
@@ -60,13 +59,9 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
     if (!viewport || !root) return
     // Scroll position measured from this component's top (0 = first section in place).
     const y = HEADER_PX - root.getBoundingClientRect().top
-    const { index, offset, total } = locate(y, lengths, viewport)
+    const { index, offset } = locate(y, lengths, viewport)
     const content = contentRefs.current[index]
     if (content) content.style.transform = offset ? `translateY(${-offset}px)` : ''
-    if (progressRef.current) {
-      const range = Math.max(total - viewport, 1)
-      progressRef.current.style.width = `${Math.min(Math.max(y / range, 0), 1) * 100}%`
-    }
     if (index !== active) {
       live.current.active = index
       setLeaving(active)
@@ -257,11 +252,6 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
             </section>
           )
         })}
-
-        {/* Progress bar */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-white/5">
-          <div ref={progressRef} className="h-full w-0 bg-brand-400 shadow-[0_0_10px] shadow-brand-400" />
-        </div>
 
         {/* Counter + scroll hint */}
         <div className="pointer-events-none absolute bottom-5 left-5 z-20 hidden font-mono text-[11px] tracking-widest text-slate-500 sm:block md:left-8">
