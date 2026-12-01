@@ -66,6 +66,14 @@ body {
   }
 }
 
+/* Slide pages (Home, How We Refurbish) hide the scrollbar; they still scroll by wheel, keys and swipe. */
+html.fp-page {
+  scrollbar-width: none;
+}
+html.fp-page::-webkit-scrollbar {
+  display: none;
+}
+
 ::selection {
   background: rgb(74 222 128 / 0.3);
 }
