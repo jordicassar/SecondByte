@@ -39,7 +39,7 @@ function Choice<T extends string>({
           aria-checked={value === o.id}
           onClick={() => onChange(o.id)}
           className={`rounded-2xl border p-4 text-left transition ${
-            value === o.id ? 'border-leaf-400 bg-leaf-400/10' : 'border-white/10 hover:border-white/25'
+            value === o.id ? 'border-brand-400 bg-brand-400/10' : 'border-white/10 hover:border-white/25'
           }`}
         >
           <p className="font-medium text-white">{o.label}</p>
@@ -145,8 +145,8 @@ export default function TradeIn() {
 
         {/* Quote */}
         <aside className="lg:sticky lg:top-24 lg:h-fit">
-          <div className="relative overflow-hidden rounded-3xl border border-leaf-400/20 bg-gradient-to-br from-ink-800 to-[#062019] p-7">
-            <div className="absolute -top-16 -right-16 size-48 rounded-full bg-leaf-500/20 blur-3xl" />
+          <div className="relative overflow-hidden rounded-3xl border border-brand-400/20 bg-gradient-to-br from-ink-800 to-[#0a1230] p-7">
+            <div className="absolute -top-16 -right-16 size-48 rounded-full bg-brand-500/20 blur-3xl" />
             <p className="eyebrow relative">Your quote</p>
             {powersOn === 'no' ? (
               <div className="relative mt-4">
@@ -162,7 +162,7 @@ export default function TradeIn() {
                 <p className="mt-2 text-slate-300">
                   {quote.model.model} · condition grade <span className="font-mono">{quote.grade}</span>
                 </p>
-                <div className="mt-5 flex items-center gap-2 rounded-xl bg-leaf-400/10 px-3 py-2 text-sm text-leaf-300 ring-1 ring-leaf-400/30">
+                <div className="mt-5 flex items-center gap-2 rounded-xl bg-brand-400/10 px-3 py-2 text-sm text-brand-300 ring-1 ring-brand-400/30">
                   <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                     <rect x="5" y="11" width="14" height="9" rx="2" />
                     <path d="M8 11V8a4 4 0 0 1 8 0v3" />

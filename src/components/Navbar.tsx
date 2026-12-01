@@ -45,7 +45,7 @@ export default function Navbar() {
             </svg>
             Cart
             {totals.count > 0 && (
-              <span className="grid size-5 place-items-center rounded-full bg-leaf-400 font-mono text-[11px] font-semibold text-ink-950">
+              <span className="grid size-5 place-items-center rounded-full bg-brand-400 font-mono text-[11px] font-semibold text-ink-950">
                 {totals.count}
               </span>
             )}

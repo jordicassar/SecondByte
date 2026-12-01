@@ -84,17 +84,17 @@ function ProductView({ serial }: { serial: string }) {
             aria-checked={protectionOn}
             onClick={() => setProtection(!protectionOn)}
             className={`mt-8 flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition ${
-              protectionOn ? 'border-leaf-400/50 bg-leaf-400/5' : 'border-white/10 hover:border-white/20'
+              protectionOn ? 'border-brand-400/50 bg-brand-400/5' : 'border-white/10 hover:border-white/20'
             }`}
           >
             <div>
               <p className="font-medium text-white">
-                Second Byte Protect <span className="font-mono text-sm text-leaf-300">+{usd(planPrice)}</span>
+                Second Byte Protect <span className="font-mono text-sm text-brand-300">+{usd(planPrice)}</span>
               </p>
               <p className="mt-0.5 text-sm text-slate-400">Extends warranty to 24 months and adds accidental damage cover.</p>
             </div>
             <span
-              className={`relative h-6 w-11 shrink-0 rounded-full transition ${protectionOn ? 'bg-leaf-400' : 'bg-white/15'}`}
+              className={`relative h-6 w-11 shrink-0 rounded-full transition ${protectionOn ? 'bg-brand-400' : 'bg-white/15'}`}
             >
               <span
                 className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${protectionOn ? 'left-[22px]' : 'left-0.5'}`}
