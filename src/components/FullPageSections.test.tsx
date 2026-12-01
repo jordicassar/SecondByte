@@ -100,6 +100,26 @@ describe('FullPageSections', () => {
     expect(window.scrollTo).toHaveBeenCalledTimes(1)
   })
 
+  it('moves again for a second trackpad swipe made during the first one’s momentum', () => {
+    const { root } = setup()
+    act(() => vi.advanceTimersByTime(1000))
+    const play = (deltas: number[]) => {
+      for (const d of deltas) {
+        act(() => vi.advanceTimersByTime(16))
+        fireEvent.wheel(window, { deltaY: d })
+      }
+    }
+    const ramp = [2, 5, 10, 18, 28, 36, 40]
+    const glide = Array.from({ length: 40 }, (_, k) => Math.max(1, Math.round(40 * 0.94 ** k)))
+    play([...ramp, ...glide.slice(0, 35)]) // first swipe, still gliding (~0.7s)
+    nextFrame()
+    expect(activeId(root)).toBe('two')
+    play([...ramp, ...glide]) // second swipe starts mid-glide, no pause
+    nextFrame()
+    expect(activeId(root)).toBe('three')
+    expect(window.scrollTo).toHaveBeenCalledTimes(2)
+  })
+
   it('wheels back up, and stays put at the first section', () => {
     const { root } = setup()
     scrollTo(VIEWPORT)
