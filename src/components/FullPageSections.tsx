@@ -171,7 +171,7 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
       setHeights(contentRefs.current.map((el) => el?.scrollHeight ?? 0))
     }
     measure()
-    const ro = new ResizeObserver((_entries, _observer) => {
+    const ro = new ResizeObserver(() => {
       measure()
     })
     if (stageRef.current) ro.observe(stageRef.current)
