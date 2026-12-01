@@ -19,7 +19,7 @@ export default function Navbar() {
     }`
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-white/5 bg-ink-950/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 h-16 border-b border-white/10 bg-ink-800 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)]">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-5">
         <Link to="/" onClick={() => setOpen(false)} aria-label="Second Byte home">
           <Logo className="text-lg" />
@@ -63,7 +63,7 @@ export default function Navbar() {
         </div>
       </div>
       {open && (
-        <nav className="flex flex-col gap-1 border-t border-white/5 px-5 py-3 md:hidden">
+        <nav className="flex flex-col gap-1 border-t border-b border-white/10 bg-ink-800 px-5 py-3 md:hidden">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass} onClick={() => setOpen(false)}>
               {l.label}
