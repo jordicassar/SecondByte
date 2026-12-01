@@ -48,10 +48,10 @@ const SECTIONS: FullPageSection[] = [
               <SlideItem as="li" key={c.id} i={i + 2}>
                 <Link
                   to={`/how-we-refurbish#${c.id}`}
-                  className="glass group flex items-center justify-between rounded-2xl px-5 py-4 transition hover:border-leaf-400/30"
+                  className="glass group flex items-center justify-between rounded-2xl px-5 py-4 transition hover:border-brand-400/30"
                 >
                   <span className="flex items-center gap-4">
-                    <span className="font-mono text-xs text-leaf-400">{c.n}</span>
+                    <span className="font-mono text-xs text-brand-400">{c.n}</span>
                     <span className="text-white">{c.t}</span>
                   </span>
                   <span className="text-slate-500 transition group-hover:translate-x-1 group-hover:text-white" aria-hidden>
@@ -80,12 +80,12 @@ const SECTIONS: FullPageSection[] = [
               as="li"
               key={s.t}
               i={i + 1}
-              className="glass group relative overflow-hidden rounded-3xl p-6 transition hover:border-leaf-400/30"
+              className="glass group relative overflow-hidden rounded-3xl p-6 transition hover:border-brand-400/30"
             >
-              <span className="absolute -top-6 -right-2 font-mono text-[7rem] leading-none font-semibold text-white/[0.04] transition group-hover:text-leaf-400/10">
+              <span className="absolute -top-6 -right-2 font-mono text-[7rem] leading-none font-semibold text-white/[0.04] transition group-hover:text-brand-400/10">
                 {i + 1}
               </span>
-              <p className="font-mono text-xs text-leaf-400">STEP {String(i + 1).padStart(2, '0')}</p>
+              <p className="font-mono text-xs text-brand-400">STEP {String(i + 1).padStart(2, '0')}</p>
               <h3 className="mt-3 text-xl font-semibold text-white">{s.t}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.d}</p>
             </SlideItem>

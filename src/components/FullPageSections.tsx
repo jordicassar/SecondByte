@@ -249,7 +249,7 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
 
         {/* Progress bar */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-white/5">
-          <div ref={progressRef} className="h-full w-0 bg-leaf-400 shadow-[0_0_10px] shadow-leaf-400" />
+          <div ref={progressRef} className="h-full w-0 bg-brand-400 shadow-[0_0_10px] shadow-brand-400" />
         </div>
 
         {/* Counter + scroll hint */}
@@ -265,7 +265,7 @@ export default function FullPageSections({ sections }: { sections: FullPageSecti
             className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1 rounded-full bg-ink-950/60 px-3 pt-1.5 pb-1 text-[10px] tracking-widest text-slate-400 uppercase backdrop-blur transition hover:text-white"
           >
             Scroll
-            <span className="fp-hint block h-6 w-px bg-gradient-to-b from-leaf-400 to-transparent" />
+            <span className="fp-hint block h-6 w-px bg-gradient-to-b from-brand-400 to-transparent" />
           </button>
         ) : (
           <button

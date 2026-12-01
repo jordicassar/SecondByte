@@ -16,7 +16,7 @@ function Hero({ hero }: { hero?: Unit }) {
         <div>
           <SlideItem i={0}>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
-              <span className="size-1.5 rounded-full bg-leaf-400 shadow-[0_0_10px] shadow-leaf-400" />
+              <span className="size-1.5 rounded-full bg-brand-400 shadow-[0_0_10px] shadow-brand-400" />
               Every unit ships with a Device Passport
             </span>
           </SlideItem>
@@ -58,13 +58,13 @@ function Hero({ hero }: { hero?: Unit }) {
 
         {/* Passport preview */}
         <SlideItem i={2} className="relative hidden sm:block">
-          <div className="absolute -inset-10 rounded-full bg-leaf-500/10 blur-3xl" />
+          <div className="absolute -inset-10 rounded-full bg-brand-500/10 blur-3xl" />
           <div className="glass relative rounded-[2rem] p-6 shadow-2xl shadow-black/40">
             <DeviceArt category="phone" color="Midnight" className="h-56 lg:h-64" />
             {hero && (
               <Link
                 to={`/product/${hero.serial}`}
-                className="mt-2 block rounded-2xl border border-leaf-400/20 bg-ink-900/80 p-4 transition hover:border-leaf-400/40"
+                className="mt-2 block rounded-2xl border border-brand-400/20 bg-ink-900/80 p-4 transition hover:border-brand-400/40"
               >
                 <div className="flex items-center justify-between">
                   <p className="eyebrow">Device Passport</p>
@@ -107,7 +107,7 @@ function WhySecondByte() {
       </SlideItem>
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         <SlideItem i={1} className="glass relative overflow-hidden rounded-3xl p-7 md:col-span-2">
-          <div className="absolute -top-20 -right-20 size-64 rounded-full bg-leaf-500/15 blur-3xl" />
+          <div className="absolute -top-20 -right-20 size-64 rounded-full bg-brand-500/15 blur-3xl" />
           <p className="eyebrow">01 · Price</p>
           <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white">Pay for the device, not the box.</h3>
           <p className="mt-2 max-w-md text-slate-400">
@@ -115,11 +115,11 @@ function WhySecondByte() {
           </p>
           <div className="mt-6 flex items-end gap-3">
             <div className="fp-bar h-24 w-16 rounded-xl bg-white/10" title="New price" />
-            <div className="fp-bar h-[54px] w-16 rounded-xl bg-leaf-400 shadow-[0_0_30px] shadow-leaf-400/40 [animation-delay:900ms]" title="Our price" />
+            <div className="fp-bar h-[54px] w-16 rounded-xl bg-brand-400 shadow-[0_0_30px] shadow-brand-400/40 [animation-delay:900ms]" title="Our price" />
             <p className="ml-2 text-sm text-slate-400">
               <span className="font-mono text-white">$699</span> new
               <br />
-              <span className="font-mono text-leaf-300">$389</span> Second Byte
+              <span className="font-mono text-brand-300">$389</span> Second Byte
             </p>
           </div>
         </SlideItem>

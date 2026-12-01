@@ -96,7 +96,7 @@ export default function Cart() {
                         type="checkbox"
                         checked={protection}
                         onChange={(e) => cart.setProtection(unit.serial, e.target.checked)}
-                        className="size-4 accent-leaf-400"
+                        className="size-4 accent-brand-400"
                       />
                       Protect +{usd(PROTECTION_PRICE[unit.category])}
                     </label>

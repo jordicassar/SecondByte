@@ -42,7 +42,7 @@ export default function PassportPanel({ unit }: { unit: Unit }) {
   return (
     <section
       aria-labelledby="passport-title"
-      className="relative overflow-hidden rounded-3xl border border-leaf-400/20 bg-gradient-to-br from-ink-800/80 via-ink-900/80 to-[#062019]/80 p-6 shadow-[0_0_80px_-30px_rgba(74,222,128,0.4)] md:p-8"
+      className="relative overflow-hidden rounded-3xl border border-brand-400/20 bg-gradient-to-br from-ink-800/80 via-ink-900/80 to-[#0a1230]/80 p-6 shadow-[0_0_80px_-30px_rgba(91,140,255,0.35)] md:p-8"
     >
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative">
@@ -127,7 +127,7 @@ export default function PassportPanel({ unit }: { unit: Unit }) {
             </div>
             <button
               onClick={() => setShowCert((s) => !s)}
-              className="text-sm font-medium text-leaf-300 underline-offset-4 hover:underline"
+              className="text-sm font-medium text-brand-300 underline-offset-4 hover:underline"
               aria-expanded={showCert}
             >
               {showCert ? 'Hide certificate' : 'View erasure certificate →'}

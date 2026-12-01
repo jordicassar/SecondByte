@@ -92,7 +92,7 @@ export default function Shop() {
                   aria-pressed={grades.includes(g)}
                   className={`flex-1 rounded-xl border py-2 font-mono text-sm transition ${
                     grades.includes(g)
-                      ? 'border-leaf-400 bg-leaf-400/10 text-leaf-300'
+                      ? 'border-brand-400 bg-brand-400/10 text-brand-300'
                       : 'border-white/10 text-slate-300 hover:border-white/25'
                   }`}
                 >
@@ -104,7 +104,7 @@ export default function Shop() {
           <div>
             <div className="flex justify-between text-sm">
               <label htmlFor="battery" className="font-medium text-white">Min. battery health</label>
-              <span className="font-mono text-leaf-300">{minBattery}%</span>
+              <span className="font-mono text-brand-300">{minBattery}%</span>
             </div>
             <input
               id="battery"
@@ -113,13 +113,13 @@ export default function Shop() {
               max={100}
               value={minBattery}
               onChange={(e) => setMinBattery(+e.target.value)}
-              className="mt-3 w-full accent-leaf-400"
+              className="mt-3 w-full accent-brand-400"
             />
           </div>
           <div>
             <div className="flex justify-between text-sm">
               <label htmlFor="price" className="font-medium text-white">Max. price</label>
-              <span className="font-mono text-leaf-300">{usd(effectiveMax)}</span>
+              <span className="font-mono text-brand-300">{usd(effectiveMax)}</span>
             </div>
             <input
               id="price"
@@ -129,7 +129,7 @@ export default function Shop() {
               step={50}
               value={effectiveMax}
               onChange={(e) => setMaxPrice(+e.target.value)}
-              className="mt-3 w-full accent-leaf-400"
+              className="mt-3 w-full accent-brand-400"
             />
           </div>
           <button onClick={reset} className="text-sm text-slate-400 underline-offset-4 hover:text-white hover:underline">
